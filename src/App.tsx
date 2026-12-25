@@ -361,11 +361,11 @@ export default function App() {
         </label>
       </header>
 
-      <div className="stage">
-        <section
-          className={`window ${steam ? 'steam' : source.kind}`}
-          style={{ '--ratio': picture.width / picture.height } as CSSProperties}
-        >
+      <div
+        className="stage"
+        style={{ '--ratio': picture.width / picture.height } as CSSProperties}
+      >
+        <section className={`window ${steam ? 'steam' : source.kind}`}>
           <div className="bar">
             <h2>{source.kind === 'snow' ? text.snowName : source.name}</h2>
             <Key shortcut="S" pressed={steam} onClick={toggleSteam}>
