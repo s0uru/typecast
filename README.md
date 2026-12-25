@@ -2,6 +2,8 @@
 
 Typecast turns photos and videos into pictures made of text characters. Everything runs in the browser, so your files never leave your computer.
 
+**[Open Typecast](https://s0uru.github.io/typecast/)**
+
 ## Features
 
 - Open, drop or paste a photo or video and see it as text right away
