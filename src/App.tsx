@@ -10,6 +10,7 @@ import { formatDecimal, text } from './language'
 import { lightKeys } from './light'
 import { Player } from './Player'
 import { Range } from './Range'
+import { saveFile } from './save'
 import { createSnowScene } from './snow'
 import { gifFromVideo, loadSource } from './source'
 import type { Source } from './source'
@@ -59,6 +60,7 @@ export default function App() {
   const [gifLength, setGifLength] = useState(3)
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const [saving, setSaving] = useState(false)
+  const [readyGif, setReadyGif] = useState<File | null>(null)
   const [dragging, setDragging] = useState(false)
 
   useShortcuts()
@@ -128,6 +130,7 @@ export default function App() {
     }
     effects.reveal(null)
     setView(WHOLE_PICTURE)
+    setReadyGif(null)
     setSource(next)
   }
 
@@ -211,6 +214,7 @@ export default function App() {
 
   function change(patch: Partial<AsciiOptions>) {
     setMessage('')
+    setReadyGif(null)
     if (patch.ramp && patch.ramp !== options.ramp) effects.reveal(options.ramp)
     const switched = 'color' in patch || 'invert' in patch || 'brighten' in patch
     if (switched && !steam) effects.sweep({ ...options, brighten: options.brighten && source.kind !== 'snow' })
@@ -287,14 +291,34 @@ export default function App() {
   }
 
   function savePng() {
-    canvasRef.current!.toBlob((blob) => {
+    canvasRef.current!.toBlob(async (blob) => {
       if (!blob) return
-      download(blob, 'typecast.png')
-      setMessage(text.pngSaved)
+      const result = await saveFile(new File([blob], 'typecast.png', { type: 'image/png' }))
+      const messages = {
+        saved: text.pngSaved,
+        shared: '',
+        cancelled: '',
+        needsTap: text.tapAgain,
+        blocked: text.saveBlocked,
+      }
+      setMessage(messages[result])
     })
   }
 
+  async function offerGif(file: File) {
+    const result = await saveFile(file)
+    setReadyGif(result === 'needsTap' || result === 'cancelled' ? file : null)
+    if (result === 'needsTap') setMessage(text.gifReady)
+    else if (result === 'blocked') setMessage(text.saveBlocked)
+    else if (result !== 'saved') setMessage('')
+    return result
+  }
+
   async function saveGif() {
+    if (readyGif) {
+      await offerGif(readyGif)
+      return
+    }
     if (source.kind === 'image') return
     setSaving(true)
     const from = source.kind === 'video' ? formatTime(source.element.currentTime) : undefined
@@ -311,7 +335,8 @@ export default function App() {
               { ...options, brighten: false },
               showProgress,
             )
-      download(blob, 'typecast.gif')
+      const file = new File([blob], 'typecast.gif', { type: 'image/gif' })
+      if ((await offerGif(file)) !== 'saved') return
       const tip = options.columns > 120 ? ` ${text.gifTip}` : ''
       setMessage(text.gifSaved(formatDecimal(blob.size / 1e6)) + tip)
     } catch {
@@ -525,14 +550,17 @@ export default function App() {
               title={text.saveGifTip}
               onClick={saveGif}
             >
-              {text.saveGif}
+              {readyGif ? text.downloadGif : text.saveGif}
             </Key>
             <label className="length">
               <span>{text.length}</span>
               <select
                 value={gifLength}
                 disabled={source.kind === 'image'}
-                onChange={(e) => setGifLength(Number(e.target.value))}
+                onChange={(event) => {
+                  setReadyGif(null)
+                  setGifLength(Number(event.target.value))
+                }}
               >
                 {GIF_LENGTHS.map((seconds) => (
                   <option key={seconds} value={seconds}>
@@ -546,12 +574,4 @@ export default function App() {
       </div>
     </div>
   )
-}
-
-function download(blob: Blob, name: string) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

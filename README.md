@@ -58,6 +58,7 @@ Then open the address shown in the terminal.
 | `src/ascii.ts` | Turns a frame into characters |
 | `src/steam.ts` | Framing and dot art for Steam comments |
 | `src/gif.ts` | GIF export |
+| `src/save.ts` | Saving files, with the share sheet on phones |
 | `src/source.ts`, `src/video.ts` | Loading files, seeking and black bar detection |
 | `src/effects.ts`, `src/sweep.ts` | Picture animations and the wave that changes the picture |
 | `src/Backdrop.tsx` | Animated background |

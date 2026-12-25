@@ -46,9 +46,14 @@ const polish = {
   copyBlocked: 'Przeglądarka zablokowała kopiowanie.',
   fullscreenBlocked: 'Przeglądarka nie pozwala tu na pełny ekran.',
   pngSaved: 'PNG zapisany.',
+  saveBlocked:
+    'Przeglądarka w tej aplikacji nie zapisuje plików. Otwórz stronę w Safari albo Chrome.',
+  tapAgain: 'Naciśnij „Zapisz PNG” jeszcze raz.',
   makingGif: (percent: number, from?: string) =>
     `Tworzę GIF${from ? ` od ${from}` : ''}: ${percent}%`,
   gifSaved: (megabytes: string) => `GIF zapisany, ${megabytes} MB.`,
+  gifReady: 'GIF gotowy. Naciśnij „Pobierz GIF”.',
+  downloadGif: 'Pobierz GIF',
   gifTip: 'Do 120 znaków w wierszu litery będą czytelniejsze.',
   gifFailed: 'Nie udało się zrobić GIF-a. Spróbuj z innym fragmentem.',
 }
@@ -100,8 +105,12 @@ const english: typeof polish = {
   copyBlocked: 'The browser blocked copying.',
   fullscreenBlocked: "The browser doesn't allow full screen here.",
   pngSaved: 'PNG saved.',
+  saveBlocked: "This app's browser can't save files. Open the page in Safari or Chrome.",
+  tapAgain: 'Tap “Save PNG” again.',
   makingGif: (percent, from) => `Making GIF${from ? ` from ${from}` : ''}: ${percent}%`,
   gifSaved: (megabytes) => `GIF saved, ${megabytes} MB.`,
+  gifReady: 'The GIF is ready. Tap “Download GIF”.',
+  downloadGif: 'Download GIF',
   gifTip: 'With 120 characters per line or fewer, letters are easier to read.',
   gifFailed: "The GIF couldn't be made. Try a different part.",
 }
